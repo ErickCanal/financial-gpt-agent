@@ -3,7 +3,22 @@
 All notable changes to this project are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
-## [Unreleased]
+## [1.1] LangGraph watchlist (tag `v1.1-langgraph`)
+
+### Added
+- **LangGraph version** (`graph.py`, `graph_app.py`): analyzes up to five tickers in parallel
+  (one `Send` per ticker), ranks the signals, and makes one LLM call to explain them. A
+  checkpointer keeps each conversation's earlier runs, which are shown in the sidebar, passed to
+  the LLM as context, and used to flag signals that changed since the last run.
+- `LLMClient.complete()` to send a ready-made prompt through the provider fallback chain.
+- 13 tests (11 for the graph, 2 for the data layer). The suite now has 29.
+
+### Changed
+- `FinanceDataTool` spaces requests 1.2 seconds apart, safely across threads, to stay inside
+  Alpha Vantage's free-tier limit, and reports the `Information` response as a rate limit.
+- Requires `streamlit>=1.68` and `langgraph>=1.3`.
+
+## [1.0] Single ticker (tag `v1.0-single-ticker`)
 
 ### Added
 - **Layered architecture** replacing the original monolith. The buy/sell decision was

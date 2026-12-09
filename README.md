@@ -44,7 +44,9 @@ Every signal includes human-readable `reasons` explaining exactly why it fired.
 | `evaluator.py` | Decision | Deterministic BUY/SELL/HOLD logic (no LLM) |
 | `llm_client.py` | Narrative | Multi-provider LLM, generates context only |
 | `agent_controller.py` | Orchestration | Wires the pipeline together |
-| `main_app.py` | UI | Streamlit front end (the entry point) |
+| `main_app.py` | UI | Streamlit front end, one ticker at a time |
+| `graph.py` | Orchestration | LangGraph version: several tickers in parallel, ranking, run history |
+| `graph_app.py` | UI | Streamlit watchlist front end for the LangGraph version |
 
 ## Setup
 
@@ -88,6 +90,25 @@ streamlit run main_app.py
 
 Enter your password, type a stock symbol (e.g. `AAPL`), ask a question, and click **Analyze**.
 
+### Watchlist version (LangGraph)
+
+```bash
+streamlit run graph_app.py
+```
+
+Enter up to five tickers (e.g. `AAPL, MSFT, NVDA`). The graph fetches and evaluates each ticker in
+parallel, ranks the signals (BUY first, then by confidence), and makes one LLM call to explain the
+result. Each browser session is a conversation: earlier runs appear in the sidebar, are given to the
+LLM as context, and any signal that changed since the last run is flagged (e.g. `HOLD -> BUY`).
+History is kept in memory, so it resets when the app restarts.
+
+```
+prepare -> analyze_ticker (one per ticker, in parallel) -> rank -> explain -> record
+```
+
+As in the single-ticker app, the rules decide and the LLM only explains: if every LLM provider
+fails, the run still returns its signals.
+
 ## Test
 
 ```bash
@@ -95,7 +116,7 @@ pip install -r requirements-dev.txt
 python -m pytest -v
 ```
 
-15 tests cover the decision logic, data-layer error handling, and orchestration. All external
+29 tests cover the decision logic, data-layer error handling, and both orchestrators. All external
 calls (HTTP, LLM) are mocked, so the suite runs offline in ~1 second and consumes no API quota.
 
 CI runs the same suite on every push/PR across Python 3.11–3.12 (see `.github/workflows/tests.yml`).
