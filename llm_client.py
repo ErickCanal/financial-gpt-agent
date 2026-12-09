@@ -74,7 +74,10 @@ class LLMClient:
             f"investor should keep in mind. Do NOT make the buy/sell/hold recommendation — that has "
             f"already been determined by the technical model above."
         )
+        return self.complete(prompt)
 
+    def complete(self, prompt: str) -> str:
+        """Send a ready-made prompt through the provider fallback chain and return the text."""
         for provider_name, llm in self.providers:
             try:
                 response = llm.invoke(prompt)
