@@ -12,3 +12,7 @@ pillow>=13.0.0
 # Not imported directly; installed by the LLM SDKs (via httpx and httpcore). Minimum set to fix
 # request smuggling caused by lenient parsing of chunked bodies.
 h11>=0.16.0
+
+# Options paper trading (paper_options/): Kafka client and Postgres driver.
+confluent-kafka>=2.12
+psycopg[binary]>=3.2
