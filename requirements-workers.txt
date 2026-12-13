@@ -1,0 +1,4 @@
+# Only what the Kafka services (python -m paper_options ...) need. Used by the Dockerfile.
+pandas>=2.0
+confluent-kafka>=2.12
+psycopg[binary]>=3.2

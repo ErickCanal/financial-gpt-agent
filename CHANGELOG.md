@@ -3,6 +3,31 @@
 All notable changes to this project are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.2] Options paper trading
+
+### Added
+- **Options paper trading** (`paper_options/`, `options_app.py`): simulated single-leg calls and
+  puts with market orders, positions, cash, and realized and unrealized P&L per user.
+  - Kafka as the event log: `market.quotes` (compacted), `orders` and `fills` (kept forever),
+    keyed by tenant_id so each user's events stay in order.
+  - Price producer (seeded Black-Scholes simulation), order service, fill engine (buy at the
+    ask, sell at the bid, or the midpoint), position consumer and quote cache.
+  - Postgres serving store with row-level security on tenant_id, forced for the owner; queries
+    without a tenant return nothing. The store refuses roles that bypass RLS.
+  - Idempotent consumers (`processed_events` written in the same transaction as the change) and
+    a `rebuild` command that replays `fills` from offset 0.
+  - Sign-in through Streamlit's OIDC support, or a local username table for demos; the tenant id
+    is derived from the sign-in only.
+  - Portfolio assistant: pandas computes every figure; the LLM only explains them.
+  - `local` backend that runs everything in memory in the Streamlit process, for trying the app
+    without Kafka or Postgres.
+  - `docker-compose.yml` and `Dockerfile` for Kafka, Postgres and the services.
+- 39 tests: 33 in memory, and 6 integration tests against real Postgres and Kafka (skipped unless
+  configured). CI runs the integration tests against Postgres 16 and Kafka 4.3.
+
+### Changed
+- Requires `confluent-kafka>=2.12` and `psycopg[binary]>=3.2`.
+
 ## [1.1] LangGraph watchlist (tag `v1.1-langgraph`)
 
 ### Added
